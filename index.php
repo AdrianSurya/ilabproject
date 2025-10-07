@@ -59,50 +59,40 @@ include 'koneksi.php';
 
     <div class="kanan">
       <div class="jadwal-grid">
-        <!-- Hari Senin -->
-        <div class="jadwal-item">
-          <h3>Senin</h3>
-          <ul>
-            <li>Psikotes (07:15 - 07:50)</li>
-            <li>Bahasa Inggris (07:50 - 08:45)</li>
-            <li>PWB (09:00 - 10:30)</li>
-          </ul>
+        <?php
+        // urutkan hari agar tampil berurutan
+        $hariList = ['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'];
+
+        // ambil data jadwal + guru
+        $sql = "SELECT j.hari, j.mapel, j.jam_mulai, j.jam_selesai, g.nama AS guru
+                FROM jadwal j
+                LEFT JOIN guru g ON j.guru_id = g.id
+                ORDER BY FIELD(j.hari, 'Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'), j.jam_mulai";
+        $result = $conn->query($sql);
+
+        // buat array per hari
+        $dataPerHari = [];
+        while ($row = $result->fetch_assoc()) {
+          $dataPerHari[$row['hari']][] = $row;
+        }
+
+        // tampilkan per hari
+        foreach ($hariList as $hari) {
+          if (!isset($dataPerHari[$hari])) continue; // skip hari kosong
+          echo '<div class="jadwal-item">';
+          echo "<h3>$hari</h3><ul>";
+          
+          foreach ($dataPerHari[$hari] as $pel) {
+            $mulai = substr($pel['jam_mulai'], 0, 5);
+            $selesai = substr($pel['jam_selesai'], 0, 5);
+            echo "<li>{$pel['mapel']} ($mulai - $selesai)</li>";
+          }
+
+          echo "</ul></div>";
+        }
+        ?>
         </div>
 
-        <!-- Hari Selasa -->
-            <div class="jadwal-item">
-            <h3>Selasa</h3>
-            <ul>
-                <li>PBT (07:15 - 08:45)</li>
-                <li>PAI (09:00 - 10:30)</li>
-                <li>B. Indonesia (09:00 - 10:30)</li>
-            </ul>
-            </div>
-            <div class="jadwal-item">
-            <h3>Rabu</h3>
-            <ul>
-                <li>PKK (07:15 - 08:45)</li>
-                <li>PPB (09:00 - 10:30)</li>
-            </ul>
-            </div>
-            <div class="jadwal-item">
-            <h3>Kamis</h3>
-            <ul>
-                <li>PSIKOTES (07:15 - 08:45)</li>
-                <li>B. Inggris (09:00 - 10:30)</li>
-                <li>PAI (10:45 - 12:15)</li>
-                <li>PJOK (10:45 - 12:15)</li>
-            </ul>
-            </div>
-            <div class="jadwal-item" id="jumat">
-            <h3>Jumat</h3>
-            <ul>
-                <li>BSD (07:15 - 08:45)</li>
-                <li>Matematika (09:00 - 10:30)</li>
-            </ul>
-            </div>
-          
-        </div>
       </div>
     </div>
 </div>
@@ -111,9 +101,37 @@ include 'koneksi.php';
 
 
 
-    <footer>
-    I-LAB Project by Adrian
-    </footer>
+  <footer>
+  <?php
+  date_default_timezone_set('Asia/Jakarta');
+  $mapHari = [
+    "Sunday" => "Minggu",
+    "Monday" => "Senin",
+    "Tuesday" => "Selasa",
+    "Wednesday" => "Rabu",
+    "Thursday" => "Kamis",
+    "Friday" => "Jumat",
+    "Saturday" => "Sabtu"
+  ];
+  $hariNow = $mapHari[date('l')];
+
+  $q = $conn->prepare("SELECT kelas FROM pemakaian WHERE hari=?");
+  $q->bind_param("s", $hariNow);
+  $q->execute();
+  $res = $q->get_result();
+  ?>
+
+  <div class="footer-pemakaian">
+    <?php if ($res->num_rows > 0) { ?>
+        <?php while ($p = $res->fetch_assoc()) { ?>
+          <p><?= htmlspecialchars($p['kelas']) ?></p>
+        <?php } ?>
+    <?php } else { ?>
+      <p>Tidak ada kelas yang memakai lab hari ini.</p>
+    <?php } ?>
+  </div>
+</footer>
+
 
 
   

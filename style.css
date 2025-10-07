@@ -104,8 +104,9 @@
     margin-right: 0 ;
     padding-right: 50px;
     margin-top: 50px;
-    margin-left: 210px;
+    margin-left: 220px;
     flex: 2;
+    margin-top: 10px;
     }
 
     .header {
@@ -184,6 +185,7 @@
     padding: 10px;
     border-radius: 10px;
     text-align: center;
+    max-height: 250px ;
 }
 
     .jadwal-item h3 {
@@ -243,4 +245,11 @@
     padding: 10px;
     font-weight: bold;
     }
+
+    footer p {
+    margin: 0 20px 0 0; 
+    font-size: 30px;
+    }
+
+    
 
